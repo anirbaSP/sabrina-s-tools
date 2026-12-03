@@ -1,3 +1,10 @@
+## grab a specific git account credential when push to github.com
+(                                                       
+  token=$(gh auth token --hostname github.com --user anirbaSP) || exit
+  GH_TOKEN="$token" git -c credential.helper= \
+    -c 'credential.helper=!gh auth git-credential' push origin
+)
+
 ## run the setup commnd to tell git where to get those credentials when connects to github.com over HTTPS
 gh auth setup-git --hostname github.com
 
