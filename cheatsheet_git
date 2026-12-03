@@ -1,3 +1,6 @@
+## run the setup commnd to tell git where to get those credentials when connects to github.com over HTTPS
+gh auth setup-git --hostname github.com
+
 ## setting-up
 git config --global user.name maverickoo
 git config --global user.email billnosdname@gmail.com
