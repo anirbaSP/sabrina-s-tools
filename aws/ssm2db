@@ -1,0 +1,23 @@
+## find jumpbox
+aws --profile brain-dev --region us-west-2 ec2 describe-instances \
+  --filters 'Name=instance-state-name,Values=running' \
+            'Name=tag:Name,Values=*bastion*,*jump*' \
+  --query 'Reservations[].Instances[].{Name:Tags[?Key==`Name`].Value|[0],InstanceId:InstanceId,VpcId:VpcId}' \
+  --output table
+
+## start ssm for a database
+aws --profile brain-dev --region us-west-2 ssm start-session \
+  --target <jumbox_instance_id> \
+  --document-name AWS-StartPortForwardingSessionToRemoteHost \
+  --parameters '{"host":["stx-brain-dev-eks-cluster-aurora.cluster-ro-c1wcg4kcw6pa.us-west-2.rds.amazonaws.com"],"portNumber":["5432"],"localPortNumber":["15432"]}'
+
+## grab the db password
+aws --profile brain-dev --region us-west-2 secretsmanager get-secret-value \
+    --secret-id dev/clinreview/runtime \
+    --query SecretString --output text |
+  jq -er '.database_url'
+
+## connect to the db
+psql -X -W \
+  "host=127.0.0.1 port=15432 dbname=clinreview_dev user=clinreview_dev_reader sslmode=require connect_timeout=10"
+
