@@ -1,3 +1,9 @@
+## grab tocken from github.com
+gh auth login --hostname github.com --git-protocol https --web
+## Then verify that gh can retrieve the token without printing it
+gh auth token --hostname github.com --user sabrina-xu_stx >/dev/null &&
+  echo "Work credential found"
+
 ## grab a specific git account credential when push to github.com
 (                                                       
   token=$(gh auth token --hostname github.com --user anirbaSP) || exit
